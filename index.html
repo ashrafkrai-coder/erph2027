@@ -1,15 +1,54 @@
 <!doctype html>
-<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#175b45"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><title>Smart RPH</title><link rel="stylesheet" href="./style.css"></head>
-<body><header><strong>Smart RPH</strong><div><button id="install" hidden>Pasang aplikasi</button></div></header><p id="notice" role="status" aria-label="Status internet"></p>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#063d34">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<title>Smart RPH</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<!-- index.html updated to match new sidebar.html design -->
 <main>
+<header>
+<div class="brand row"><svg aria-hidden="true"><use href="#book"/></svg>SMART eRPH · 2027</div>
+<h1>Penjana RPH</h1>
+</header>
+<p id="notice" role="status" aria-label="Status internet"></p>
 <div id="ui">
-<section class="hero"><span class="eyebrow">SMART RPH | 2027</span><h1>Jana RPH</h1></section>
-<div class="card"><label class="label" for="week">Minggu pengajaran</label><select id="week" disabled><option>Memuatkan minggu…</option></select></div>
-<div class="card"><span class="label">Hari</span><label class="day all"><input type="checkbox" id="all" checked><span>Semua hari</span></label><div class="days" id="days"></div></div>
-<button class="button" id="generate" disabled>Jana RPH</button>
-<div class="hint">Refleksi umum dan tindakan susulan diisi automatik; boleh edit terus dalam template. Jana semula akan menggantikan catatan manual pada hari dipilih.</div>
-<div id="status" class="status" role="status" aria-live="polite"></div><a id="archive" class="archive" target="_blank" rel="noopener" hidden>Buka salinan Google Sheets</a><div id="calendar" class="foot"></div>
+<section>
+<label for="week" class="row title">Minggu pengajaran</label>
+<div class="row chooser"><div><div id="weekName">Memuatkan…</div><small id="dates"></small></div><svg class="end" aria-hidden="true"><use href="#down"/></svg><select id="week" disabled></select></div>
+</section>
+<section id="planner">
+<div class="row title">Pilih hari<span class="pill end" id="selected">—</span></div>
+<label class="row day all"><input type="checkbox" id="all" disabled>Semua hari</label>
+<div id="days"></div>
+</section>
+<section id="result" hidden role="status" aria-live="polite">
+<strong id="heading"></strong>
+<progress hidden id="progress" aria-label="Sedang menjana"></progress>
+<div id="message"></div>
+<a class="action" id="openFile" target="_blank" rel="noopener noreferrer" hidden>Buka fail RPH ↗</a>
+<a class="link" id="openFolder" target="_blank" rel="noopener noreferrer" hidden>Buka folder Drive ↗</a>
+<button class="link" id="retry" hidden>Cuba muat semula</button>
+</section>
 </div>
 <iframe id="app" title="Penjana RPH" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+<footer>
+<div class="row">Ringkasan<span class="end" id="summary" aria-live="polite">—</span></div>
+<button class="action" id="generate" disabled><span id="btnText">Jana RPH</span></button>
+</footer>
 </main>
-<footer>Developed by ustazashraf 2027</footer><script src="./config.js"></script><script src="./app.js"></script></body></html>
+<script src="./config.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
