@@ -1,31 +1,340 @@
 <!doctype html>
-<html lang="ms"><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ms">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
-:root{color-scheme:light;--green:#176248;--ink:#17251f;--muted:#718078;--line:#e3eae5;--surface:#fff}*{box-sizing:border-box}body{margin:0;padding:16px 14px 20px;background:#f3f7f4;color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}.hero{position:relative;overflow:hidden;margin-bottom:14px;padding:17px 18px 18px;border-radius:17px;background:linear-gradient(135deg,#174f3d,#237b59);color:white}.hero:after{content:"";position:absolute;width:110px;height:110px;right:-32px;top:-49px;border:1px solid #ffffff30;border-radius:50%;box-shadow:0 0 0 14px #ffffff0d,0 0 0 29px #ffffff0a}.eyebrow{display:block;margin-bottom:5px;color:#d4e9dc;font-size:10px;font-weight:700;letter-spacing:1.2px}.hero h1{position:relative;z-index:1;margin:0;font-size:24px;line-height:1.15;letter-spacing:-.6px}.card{margin-bottom:11px;padding:15px;background:var(--surface);border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 12px #173e2810}.label{display:block;margin-bottom:9px;font-size:13px;font-weight:700;color:#31443a}select{width:100%;min-height:46px;padding:10px 12px;border:1px solid #d6e0d9;border-radius:10px;background:#fff;color:var(--ink);font:inherit}select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #7dc5a1;outline-offset:2px}.days{display:grid;gap:2px}.day{display:flex;min-height:40px;align-items:center;gap:10px;padding:5px 2px;cursor:pointer}.day span:last-child{margin-left:auto;color:var(--muted);font-size:12px}input{accent-color:var(--green);width:18px;height:18px;margin:0}.all{margin-bottom:5px;padding-bottom:9px;border-bottom:1px solid #edf1ee;font-weight:650}.button{width:100%;min-height:48px;border:0;border-radius:12px;padding:12px;color:#fff;background:var(--green);box-shadow:0 4px 10px #1762482b;font:700 15px system-ui;cursor:pointer;transition:background .15s,transform .15s}.button:hover:not(:disabled){background:#124c38;transform:translateY(-1px)}.button:disabled{opacity:.5;cursor:wait;box-shadow:none}.hint{margin:10px 3px 0;color:var(--muted);font-size:11px;line-height:1.55}.status{margin-top:13px;padding:12px 13px;border-radius:11px;font-size:12px;line-height:1.6;white-space:pre-wrap;display:none}.status.ok{display:block;background:#e8f4ec;color:#145536}.status.error{display:block;background:#fff0ef;color:#a12828}.status.busy{display:block;background:#edf3f7;color:#31516f}.foot{margin-top:15px;color:#849188;font-size:11px;line-height:1.5}@media(prefers-reduced-motion:reduce){.button{transition:none}}
-</style></head><body>
-<header class="hero"><span class="eyebrow">SMART RPH | 2027</span><h1>Jana RPH</h1></header>
-<div class="card"><label class="label" for="week">Minggu pengajaran</label><select id="week" disabled><option>Memuatkan minggu…</option></select></div>
-<div class="card"><span class="label">Hari</span><label class="day all"><input type="checkbox" id="all" checked><span>Semua hari</span></label><div class="days" id="days"></div></div>
-<button class="button" id="generate" disabled>Jana RPH</button>
-<div class="hint">Refleksi umum dan tindakan susulan diisi automatik; boleh edit terus dalam template. Jana semula akan menggantikan catatan manual pada hari dipilih.</div>
-<div id="status" class="status" role="status" aria-live="polite"></div><div id="calendar" class="foot"></div>
+*{box-sizing:border-box}
+:root{--ink:#182f2b;--green:#00664e;--line:#dce7e2;--mint:#e5f5ed;--muted:#526b64;--gold:#ebcb85;color-scheme:light}
+body{margin:0;background:#f3f7f5;color:var(--ink);font:500 13px/1.5 'Plus Jakarta Sans',system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:12px;min-height:100vh;display:flex;flex-direction:column;gap:11px;padding-bottom:0}
+[hidden]{display:none!important}
+svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.row,summary,button,.action{display:flex;align-items:center;gap:9px}
+.end{margin-left:auto}
+header{background:linear-gradient(115deg,#063d34,#006a53);color:white;padding:17px;border-radius:18px;position:relative;overflow:hidden}
+.art{position:absolute;right:-56px;top:-44px;width:200px;height:200px;color:var(--gold);stroke-width:.8;mask-image:linear-gradient(90deg,transparent 0%,black 46%);opacity:.42;pointer-events:none}
+.brand{font-size:11px;letter-spacing:1.6px;color:var(--gold);font-weight:800}
+h1{font-size:24px;letter-spacing:-.9px;line-height:1.25;margin:9px 0 0;font-weight:800}
+section,details{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 7px #143c2b05}
+section{padding:14px}
+.title,summary{font-size:13px;font-weight:800}
+.title svg,summary svg{color:var(--green)}
+button,select,input,.action{font:inherit;color:inherit}
+button,select,summary,input[type=checkbox],.day,.action{cursor:pointer}
+button{border:0;background:transparent;padding:0}
+:disabled{cursor:default;opacity:.6}
+:focus-visible,.chooser:focus-within{outline:3px solid #74cdb2;outline-offset:2px}
+.chooser{position:relative;border:1px solid #c9ddd5;border-radius:11px;padding:9px 12px;margin-top:11px;background:#f6fbf8;color:var(--green)}
+.chooser{width:100%;text-align:left}
+#picker{width:min(400px,94vw);max-width:94vw;padding:0;border:none;border-radius:18px;color:var(--ink);box-shadow:0 14px 40px #03291f33}
+#picker::backdrop{background:#052c2480}
+body:has(#picker[open]){overflow:hidden}
+#pickTitle{padding:8px 12px 8px 16px;background:#064e3b;color:white;font-size:15px;font-weight:800}
+#closePicker{width:44px;height:44px;justify-content:center;font-size:25px;color:var(--gold)}
+#choices{max-height:min(65vh,480px);overflow-y:auto;overscroll-behavior:contain;padding:6px}
+#choices button{width:100%;min-height:48px;gap:6px;padding:9px 10px;border-radius:10px;font-size:13px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+#choices button:focus-visible{outline-offset:-3px}
+#choices button:hover{background:#f3f7f5}
+#choices button[aria-current=true]{background:var(--mint);color:var(--green)}
+#choices button:before{content:'';border:1px solid #abc2b9;border-radius:50%;width:14px;height:14px;margin-right:3px}
+#choices button[aria-current=true]:before{background:var(--green);border-color:var(--green);box-shadow:inset 0 0 0 3px white}
+#choices span{margin-left:auto;font-size:12px;color:var(--muted)}
+#choices b,#choices span{white-space:nowrap}
+@media(max-width:320px){#choices button{padding-inline:6px;font-size:12px}}
+#weekName{font-size:16px;font-weight:800}
+small{font-size:11px;color:var(--muted);line-height:1.55}
+small{display:block}
+.pill{font-size:11px;color:var(--green);background:var(--mint);border-radius:7px;padding:3px 8px;font-weight:700}
+.day{min-height:40px;padding:0 2px;font-weight:600}
+.day small{font-weight:500;margin-left:-2px}
+.day .end{font-size:11px;color:var(--green);font-weight:700}
+.day:has(input:not(:checked)){color:var(--muted)}
+.day:has(input:not(:checked)) .end{color:var(--muted);font-weight:500}
+input[type=checkbox]{appearance:none;display:grid;place-items:center;width:18px;height:18px;border-radius:5px;margin:0 2px 0 0;border:1.5px solid #a8bdb4;background:white;transition:background .16s}
+input:checked,input:indeterminate{background:var(--green);border-color:var(--green)}
+input:checked:after{content:'';width:8px;height:4px;border:solid white;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+input:indeterminate:after{content:'';width:9px;border-top:2px solid white}
+.all{margin:6px 0 3px;border-bottom:1px solid var(--line);font-weight:800}
+#planner{padding-bottom:9px}
+summary{padding:13px;list-style:none;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary>span{min-width:0}
+#location{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500}
+details[open] summary .end{transform:rotate(180deg)}
+form{padding:0 13px 14px;border-top:1px solid var(--line)}
+form label{font-weight:700;font-size:12px;display:block;margin:12px 0 5px}
+form input{width:100%;border:1px solid #c9ddd5;border-radius:9px;padding:10px;font-size:13px}
+form small{margin:6px 0 12px}
+.action{width:100%;justify-content:center;background:linear-gradient(110deg,#00644c,#008064);color:white;border-radius:12px;font-weight:800;min-height:46px;text-decoration:none;transition:filter .18s}
+.action:hover:not(:disabled){filter:brightness(.92)}
+.action svg{color:#ffe0a0}
+.link{display:block;color:var(--green);font-size:12px;font-weight:700;padding:6px 0;text-underline-offset:3px}
+#saveInfo,#message{white-space:pre-line;overflow-wrap:anywhere;font-size:12px}
+#saveInfo:not(:empty){margin-top:10px}
+#result{background:var(--mint);color:#075942;scroll-margin-bottom:130px}
+#result.warn{background:#fff6e4;color:#744a07;border-color:#ecd29e}
+#result.error,.error{color:#982d25}
+#result.error{background:#fff2ee;border-color:#efc7bf}
+#result strong{font-size:15px}
+#message,#openFile{margin-top:8px}
+#result .link{text-align:center}
+progress{width:100%;accent-color:var(--green);height:8px;margin-top:8px}
+footer{position:sticky;bottom:0;margin:0 0 12px;padding:11px 15px max(13px,env(safe-area-inset-bottom));background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 7px #143c2b05}
+#summary{font-weight:800;color:var(--green)}
+footer .row{font-size:12px;margin-bottom:9px}
+footer .action{font-size:15px;box-shadow:0 4px 9px #00664e23}
+@media(min-width:360px){main{padding:18px 18px 0;gap:14px}footer{padding-inline:18px}.day{min-height:46px}section,summary{padding:17px}form input{font-size:16px}}
+@media(max-height:480px){footer{position:static}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0">
+<defs>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M2 7V5q0-2 2-2h5l3 3h8q2 0 2 2v10q0 2-2 2H4q-2 0-2-2ZM2 10h20"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></symbol>
+</defs></svg>
+<main>
+<header>
+<svg class="art" viewBox="-100 -100 200 200" aria-hidden="true">
+<g id="petal"><path d="M0 0 16 -39 0 -82 -16 -39Z M0 -32 26 -63 0 -96 -26 -63Z M-26 -63H26L63 -26"/></g>
+<g id="quarter"><use href="#petal" transform="rotate(45)"/><use href="#petal" transform="rotate(90)"/></g>
+<use href="#quarter" transform="rotate(90)"/><use href="#quarter" transform="rotate(180)"/><use href="#petal" transform="rotate(315)"/>
+</svg>
+<div class="brand row"><svg aria-hidden="true"><use href="#book"/></svg>SMART eRPH · 2027</div>
+<h1>Penjana RPH</h1>
+</header>
+<section>
+<label for="week" class="row title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M7 15h3"/></svg>Minggu pengajaran</label>
+<button type="button" class="row chooser" id="week" aria-haspopup="dialog" aria-controls="picker" aria-describedby="weekName dates" disabled><span><span id="weekName">Memuatkan…</span><small id="dates"></small></span><svg class="end" aria-hidden="true"><use href="#down"/></svg></button>
+<dialog id="picker" aria-labelledby="pickHeading">
+<div class="row" id="pickTitle"><span id="pickHeading">Pilih minggu</span><button type="button" id="closePicker" class="end" aria-label="Tutup">×</button></div>
+<div id="choices"></div>
+</dialog>
+</section>
+<section id="planner">
+<div class="row title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 2 2 4-5M12 6h9M3 14l2 2 4-5m3 3h9M3 21h18"/></svg>Pilih hari<span class="pill end" id="selected">—</span></div>
+<label class="row day all"><input type="checkbox" id="all" disabled>Semua hari</label>
+<div id="days"></div>
+</section>
+<details id="settings">
+<summary><svg aria-hidden="true"><use href="#folder"/></svg><span>Tetapan dan simpanan<small id="location">Google Drive</small></span><svg class="end" aria-hidden="true"><use href="#down"/></svg></summary>
+<form id="form">
+<label for="sheetId">ID atau pautan Google Sheets</label>
+<input type="text" id="sheetId" required autocomplete="off" disabled>
+<label for="folderUrl">URL folder Google Drive (pilihan)</label>
+<input type="url" id="folderUrl" placeholder="https://drive.google.com/…" autocomplete="off" disabled>
+<small>Kosongkan untuk ikut folder templat. Pastikan anda boleh menambah fail dalam folder pilihan.</small>
+<button class="action" id="save" disabled>Simpan dan semak</button>
+<div id="saveInfo" role="status"></div>
+</form>
+</details>
+<section id="result" hidden role="status" aria-live="polite">
+<strong id="heading"></strong>
+<progress hidden id="progress" aria-label="Sedang menjana"></progress>
+<div id="message"></div>
+<a class="action" id="openFile" target="_blank" rel="noopener noreferrer" hidden>Buka fail RPH ↗</a>
+<a class="link" id="openFolder" target="_blank" rel="noopener noreferrer" hidden>Buka folder Drive ↗</a>
+<button class="link" id="retry" hidden>Cuba muat semula</button>
+</section>
+<footer>
+<div class="row">Ringkasan<span class="end" id="summary" aria-live="polite">—</span></div>
+<button class="action" id="generate" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3q0 9 9 10-9 1-9 10-1-9-9-10 9-1 9-10ZM19 1v7m-3.5-3.5h7"/></svg><span id="btnText">Jana RPH</span></button>
+</footer>
+</main>
 <script>
-const week=document.getElementById('week'),button=document.getElementById('generate'),all=document.getElementById('all'),status=document.getElementById('status');
-function show(message,type){status.textContent=message;status.className='status '+type;}
-function inputs(){return Array.from(document.querySelectorAll('[name=day]'));}
-function sync(){const list=inputs(),n=list.filter(c=>c.checked).length;all.checked=n===list.length;all.indeterminate=n>0&&n<list.length;button.disabled=week.disabled||n===0;}
-all.addEventListener('change',()=>{inputs().forEach(c=>c.checked=all.checked);sync();});
-button.addEventListener('click',()=>{
-  const payload={week:Number(week.value),days:inputs().filter(c=>c.checked).map(c=>c.value)};
-  if(!payload.week||!payload.days.length)return;
-  button.disabled=true;button.textContent='Sedang menjana…';week.disabled=true;all.disabled=true;inputs().forEach(c=>c.disabled=true);
-  show('Mengambil data dan mengisi template…','busy');
-  const finish=()=>{week.disabled=false;all.disabled=false;inputs().forEach(c=>c.disabled=false);button.textContent='Jana RPH';sync();};
-  google.script.run.withSuccessHandler(r=>{finish();show(r.message,'ok');}).withFailureHandler(e=>{finish();show(e.message||String(e),'error');}).rphGenerate(payload);
-});
-google.script.run.withSuccessHandler(data=>{
-  week.textContent='';data.weeks.forEach(w=>{const o=document.createElement('option');o.value=w.week;o.textContent='Minggu '+w.week+' · '+w.date;week.appendChild(o);});
-  data.days.forEach(d=>{const label=document.createElement('label');label.className='day';const c=document.createElement('input');c.type='checkbox';c.name='day';c.value=d.key;c.checked=true;c.addEventListener('change',sync);const name=document.createElement('span');name.textContent=d.label;const slots=document.createElement('span');slots.textContent=d.slots+' RPH';label.append(c,name,slots);document.getElementById('days').append(label);});
-  document.getElementById('calendar').textContent=data.calendarNote;week.disabled=false;sync();
-}).withFailureHandler(e=>{show('Tidak dapat memuatkan data: '+e.message,'error');}).rphGetOptions();
-</script></body></html>
+'use strict';
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const months = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+let busy=false, ready=false, saved=null, rows=[], weeks=[];
+const dirty=()=>!saved || $('sheetId').value.trim()!==saved.id || $('folderUrl').value.trim()!==saved.folderUrl;
+function call(name,...args){
+  return new Promise((resolve,reject)=>{
+    if(!window.google?.script?.run) return reject(new Error('Buka penjana melalui Google Sheets atau Web App Apps Script.'));
+    google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[name](...args);
+  });
+}
+function dateAt(week,offset){
+  const [d,m,y]=week.date.split('/').map(Number);
+  const dt=new Date(Date.UTC(y,m-1,d+offset));
+  return {day:pad(dt.getUTCDate()),month:months[dt.getUTCMonth()],year:dt.getUTCFullYear()};
+}
+function rangeText(w){
+  const a=dateAt(w,0), b=dateAt(w,4);
+  return a.day+(a.month===b.month?'':' '+a.month)+(a.year===b.year?'':' '+a.year)+' – '+b.day+' '+b.month+' '+b.year;
+}
+function updateWeek(){
+  const w=weeks.find(item=>String(item.week)===$('week').value);
+  if(!w)return;
+  $('weekName').textContent='Minggu '+pad(w.week);
+  $('dates').textContent=rangeText(w);
+  rows.forEach(({date},i)=>{
+    const d=dateAt(w,i);
+    date.textContent=d.day+' '+d.month;
+  });
+  $('result').hidden=true;
+}
+function sync(){
+  const selected=rows.filter(r=>r.input.checked);
+  const n=selected.length, count=selected.reduce((sum,r)=>sum+Number(r.day.slots),0);
+  $('selected').textContent=ready?n+' / '+rows.length:'—';
+  $('summary').textContent=ready?n+' hari  ·  '+count+' RPH':'—';
+  $('all').checked=n>0 && n===rows.length;
+  $('all').indeterminate=n>0 && n<rows.length;
+  for(const el of [$('week'),$('all'),...rows.map(r=>r.input)])el.disabled=busy||!ready;
+  for(const id of ['save','sheetId','folderUrl','retry'])$(id).disabled=busy;
+  if(!busy)$('btnText').textContent=dirty()&&saved?'Simpan tetapan dahulu':'Jana RPH';
+  $('generate').disabled=busy||!ready||!n||dirty();
+}
+function render(data,preferred){
+  weeks=data.weeks;
+  if(!weeks.length||!data.days.length)throw new Error('Semak kalendar dan jadual dalam templat.');
+  $('week').value=weeks.some(w=>String(w.week)===preferred)?preferred:String(weeks[0].week);
+  $('days').replaceChildren();
+  rows=data.days.map(day=>{
+    const label=document.createElement('label'), input=document.createElement('input');
+    const date=document.createElement('small'), slots=document.createElement('span');
+    label.className='row day';
+    input.type='checkbox'; input.checked=true; input.name='day'; input.value=day.key;
+    slots.className='end'; slots.textContent=day.slots+' RPH';
+    label.append(input,day.label,date,slots);
+    $('days').append(label);
+    return {input,date,day};
+  });
+  ready=true;
+  updateWeek();
+}
+function report(heading,message,type='',retry=false){
+  $('result').className=type;
+  $('heading').textContent=heading;
+  $('message').textContent=message;
+  $('progress').hidden=type!=='working';
+  $('retry').hidden=!retry;
+  $('openFile').hidden=$('openFolder').hidden=true;
+  $('result').hidden=false;
+  requestAnimationFrame(()=>$('result').scrollIntoView({block:'nearest'}));
+}
+function setInfo(message,error=false){
+  $('saveInfo').textContent=message;
+  $('saveInfo').className=error?'error':'';
+}
+function showSettings(s){
+  saved={id:s.id||'',folderUrl:s.folderUrl||''};
+  $('sheetId').value=saved.id;
+  $('folderUrl').value=saved.folderUrl;
+  const name=(s.message||'').match(/Folder salinan: (.+)/);
+  $('location').textContent=name?name[1]:saved.folderUrl?'Folder pilihan · Google Drive':'Folder templat · Google Drive';
+}
+async function load(){
+  busy=true;ready=false;sync();
+  $('result').hidden=true;
+  $('weekName').textContent='Memuatkan…';
+  $('dates').textContent='';
+  try{
+    showSettings(await call('rphGetSettings'));
+    render(await call('rphGetOptions'));
+  }catch(e){
+    $('weekName').textContent='Tiada data';
+    $('settings').open=true;
+    report('Gagal memuatkan data',e.message||String(e),'error',true);
+  }finally{busy=false;sync()}
+}
+$('retry').onclick=load;
+$('closePicker').onclick=()=>$('picker').close();
+$('week').onclick=()=>{
+  const list=$('choices'), picker=$('picker');
+  list.replaceChildren(...weeks.map(w=>{
+    const option=document.createElement('button');
+    option.type='button';
+    const name=document.createElement('b'), dates=document.createElement('span');
+    name.textContent='Minggu '+pad(w.week);
+    dates.textContent=rangeText(w);
+    option.append(name,dates);
+    option.setAttribute('aria-current',String(w.week)===$('week').value?'true':'false');
+    option.onclick=()=>{
+      picker.close();
+      if($('week').value!==String(w.week)){
+        $('week').value=String(w.week);
+        updateWeek();
+      }
+    };
+    return option;
+  }));
+  picker.showModal();
+  const current=list.querySelector('[aria-current=true]');
+  current.focus({preventScroll:true});
+  list.scrollTop=current.offsetTop-list.offsetTop-(list.clientHeight-current.clientHeight)/2;
+};
+$('choices').onkeydown=e=>{
+  const buttons=Array.from($('choices').children), i=buttons.indexOf(e.target);
+  const next={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:buttons.length-1};
+  if(Object.hasOwn(next,e.key)){e.preventDefault();buttons[next[e.key]]?.focus()}
+};
+$('all').onchange=()=>{
+  rows.forEach(r=>r.input.checked=$('all').checked);
+  $('result').hidden=true;sync();
+};
+$('days').onchange=()=>{$('result').hidden=true;sync()};
+$('form').oninput=()=>{
+  setInfo(dirty()?'Simpan perubahan sebelum menjana RPH.':'');
+  $('result').hidden=true;sync();
+};
+$('form').onsubmit=async event=>{
+  event.preventDefault();
+  if(busy)return;
+  const previous=saved?.id, preferred=$('week').value;
+  busy=true;sync();setInfo('Menyemak akses…');
+  $('result').hidden=true;
+  try{
+    const s=await call('rphSaveSettings',$('sheetId').value.trim(),$('folderUrl').value.trim());
+    showSettings(s);setInfo(s.message);
+    if(!ready||previous!==s.id){
+      ready=false;
+      try{render(await call('rphGetOptions'),preferred)}
+      catch(e){report('Tetapan disimpan, jadual gagal dimuatkan',e.message||String(e),'error',true)}
+    }
+  }catch(e){setInfo(e.message||String(e),true)}
+  finally{busy=false;$('btnText').textContent='Jana RPH';sync()}
+};
+function link(id,url,host){
+  if(!url)return;
+  try{
+    const u=new URL(url);
+    if(u.protocol==='https:'&&u.hostname===host){$(id).href=u.href;$(id).hidden=false}
+  }catch(e){ /* Pautan tidak sah tidak dipaparkan. */ }
+}
+$('generate').onclick=async()=>{
+  if($('generate').disabled)return;
+  const payload={week:Number($('week').value),days:rows.filter(r=>r.input.checked).map(r=>r.day.key)};
+  busy=true;sync();$('btnText').textContent='Sedang menjana…';
+  report('Minggu '+pad(payload.week),'Mengisi templat dan menyediakan salinan mingguan…','working');
+  try{
+    const r=await call('rphGenerate',payload);
+    const issue=r.saveError||r.warning||!r.archiveUrl;
+    const folder=(r.message||'').match(/\nFolder: (.+)/);
+    const lines=['Minggu '+pad(r.week)+'  ·  '+r.days.length+' hari  ·  '+r.count+' RPH'];
+    if(!r.archiveUrl)lines.push(r.message||r.saveError||'Tiada pautan salinan diterima.');
+    else{
+      if(r.saveError)lines.push(r.saveError);
+      else{
+        lines.push('Disimpan dalam '+(folder?folder[1]:'Google Drive')+'.');
+        if(folder)$('location').textContent=folder[1];
+      }
+      if(r.warning)lines.push(r.warning);
+      else if('warning' in r)lines.push('Relif dan Semakan Pentadbir disertakan.');
+    }
+    report(issue?'RPH dijana · Perlu perhatian':'RPH berjaya dijana',lines.join('\n'),issue?'warn':'');
+    link('openFile',r.archiveUrl,'docs.google.com');
+    if(!r.saveError&&r.archiveUrl)link('openFolder',saved.folderUrl,'drive.google.com');
+  }catch(e){report('Janaan terganggu',e.message||String(e),'error')}
+  finally{busy=false;$('btnText').textContent='Jana RPH';sync()}
+};
+load();
+</script>
+</body>
+</html>
